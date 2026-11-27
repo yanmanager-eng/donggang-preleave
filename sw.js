@@ -1,4 +1,4 @@
-const CACHE_NAME='donggang-preleave-shell-v1';
+const CACHE_NAME='donggang-preleave-shell-v2';
 const APP_SHELL='./';
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{const cache=await caches.open(CACHE_NAME);try{await cache.add(APP_SHELL)}catch(e){};await self.skipWaiting()})());

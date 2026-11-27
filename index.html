@@ -275,7 +275,7 @@ button:active{transform:scale(.98)}
  <div class="status ok" id="managerIdentity" style="margin-bottom:10px"></div>
  <div class="row"><button id="managerLogout" class="secondary">登出管理</button><button id="export" class="secondary">匯出 JSON 備份</button><button id="csv" class="secondary">匯出 CSV</button><label class="secondary" style="display:block;text-align:center;cursor:pointer;border:1px solid #d7e2dc;border-radius:10px;padding:11px;flex:1">匯入 JSON 備份<input id="import" type="file" accept=".json,application/json" style="display:none"></label></div>
  <h3 style="font-size:15px;margin:16px 0 8px">新增假</h3>
- <p class="hint">幹部直接排入的假會立即核准，並以藍色出現在月曆。集團首腦、店長可自行排假，無須他人同意；遇到同日名額或同班別撞假時，可再次確認後以權限核准。其他幹部仍依原規則。</p>
+ <p class="hint">幹部直接排入的假會立即核准，並以藍色出現在月曆。集團首腦、店長及指定東港領班可自行代員工排假；遇到同日名額或同班別撞假時，須再次確認後才會核准。其他幹部仍依原規則。</p>
  <div class="row">
   <div class="field"><label for="mgrEmployee">員工</label><select id="mgrEmployee"></select></div>
   <div class="field"><label for="mgrPeriod">時段</label><select id="mgrPeriod"><option value="全天">全天</option><option value="上午">上午</option><option value="下午">下午</option></select></div>
@@ -558,6 +558,13 @@ function renderOverview(){
 }
 function mgrMsg(t,bad){const el=$('mgrAddMessage');if(!el)return;el.textContent=t;el.className='status'+(bad?' bad':t?' ok':'')}
 function isOwnerOrStoreManager(){return !!managerUser&&['owner','manager'].includes(String(managerUser.role||''))}
+function isDesignatedDgSupervisor(){
+ return !!(managerVerified&&managerDgMember&&managerUser&&managerUser.role==='supervisor'&&
+  String(managerUser.id||'').toLowerCase()==='72afca49-99c4-4225-8ca6-5c1d815ef267'&&
+  String(managerUser.employee_no||'').trim().toUpperCase()==='DG012602');
+}
+function canOverrideLeaveCollision(){return isOwnerOrStoreManager()||isDesignatedDgSupervisor()}
+function managerAuthorityLabel(){return managerUser?.role==='owner'?'集團首腦':(isDesignatedDgSupervisor()?'指定東港領班':'店長')}
 function managerSelfName(){const raw=String(managerUser?.display_name||'').trim();return raw?canonicalName(raw):''}
 function addManagerSelfOption(){
  if(!isOwnerOrStoreManager())return;
@@ -570,12 +577,12 @@ async function managerAddLeave(){
  const name=$('mgrEmployee').value.trim(), date=$('mgrDate').value, period=$('mgrPeriod').value, reason=$('mgrReason').value.trim();
  if(!name){mgrMsg('請選擇員工。',true);return}
  if(!date){mgrMsg('請選擇日期。',true);return}
- const privileged=isOwnerOrStoreManager();
+ const privileged=canOverrideLeaveCollision();
  const blocked=conflicts(name,date,period,null,{skipDayLimit:true,allowCollision:privileged});
  if(blocked){mgrMsg(blocked,true);return}
  const collision=records.filter(r=>r.date===date&&effective(r));
  const hasCollision=collision.length>0&&(countPeople(collision)>=2|| (shiftOf(name)!=='待確認'&&shiftOf(name)!=='PT'&&collision.some(r=>shiftOf(r.name)===shiftOf(name)&&!samePerson(r.name,name))));
- if(hasCollision&&privileged&&!confirm(`這天已有同日／同班別預排假。以${managerUser.role==='owner'?'集團首腦':'店長'}權限確認後，將直接核准 ${name} ${dateFmt(date)} ${period}。確定同休？`))return;
+ if(hasCollision&&privileged&&!confirm(`這天已有同日／同班別預排假。以${managerAuthorityLabel()}權限確認後，將直接核准 ${name} ${dateFmt(date)} ${period}。確定同休？`))return;
  const btn=$('mgrAdd');
  btn.disabled=true;
  try{

@@ -2,6 +2,12 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#183b32">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <title>大埔鐵板燒｜東港店休假管理中心</title>
 <meta name="description" content="月曆總覽・週假表・預排假・幹部管理">
 <meta name="application-name" content="大埔鐵板燒｜東港店休假管理中心">
@@ -1057,5 +1063,10 @@ function download(name,data,type){const a=document.createElement('a');const url=
 populate();renderAll();
 refreshRecords().then(flags=>{if(flags&&flags.ptError){msg('休假資料已同步。兼職上班時間請看週假表的提示。');return}msg('雲端連線成功，預排紀錄已同步。')}).catch(e=>{msg('雲端連線失敗，尚未送出任何資料：'+(e.message||'請稍後重試'),true)});
 })();
+</script>
+<script>
+if('serviceWorker' in navigator){
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('PWA service worker registration failed',err)));
+}
 </script>
 </body></html>

@@ -222,6 +222,21 @@ button:active{transform:scale(.98)}
  min-width:0;
  max-width:100%;
 }
+.xiaotian-legend{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.xiaotian-legend span{font-size:12px;font-weight:750;border-radius:8px;padding:6px 10px}
+.x-leg-dg{background:#e3f0eb;color:#17624d}.x-leg-ch{background:#e6eef8;color:#28557f}.x-leg-off{background:#fde9e9;color:#b83232}
+.xiaotian-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.xiaotian-calendar .x-dow{text-align:center;font-size:12px;font-weight:750;color:#718092;padding:7px 0}
+.xiaotian-calendar .x-day{min-width:0;min-height:76px;border:1px solid #e4e9e5;border-radius:11px;background:#fff;padding:7px 4px;text-align:left;display:flex;flex-direction:column;align-items:stretch;gap:7px}
+.xiaotian-calendar .x-day.blank{visibility:hidden}
+.xiaotian-calendar .x-day .x-num{font-size:12px;font-weight:800;color:#526575}
+.xiaotian-calendar .x-day .x-mark{display:block;text-align:center;border-radius:7px;padding:5px 1px;font-size:11px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.xiaotian-calendar .x-day.dg{background:#f4faf7;border-color:#d5e8df}.xiaotian-calendar .x-day.dg .x-mark{background:#e3f0eb;color:#17624d}
+.xiaotian-calendar .x-day.ch{background:#f5f8fc;border-color:#dce6f2}.xiaotian-calendar .x-day.ch .x-mark{background:#e6eef8;color:#28557f}
+.xiaotian-calendar .x-day.off{background:#fff5f5;border:1.5px solid #efbcbc}.xiaotian-calendar .x-day.off .x-mark{background:#fde9e9;color:#b83232}
+.xiaotian-calendar .x-day.unset .x-mark{background:#f1f3f4;color:#89939b}
+.xiaotian-calendar .x-day.today{box-shadow:inset 0 0 0 2px #c59a55}
+@media(max-width:480px){.xiaotian-calendar{gap:3px}.xiaotian-calendar .x-day{min-height:64px;padding:5px 2px}.xiaotian-calendar .x-day .x-mark{font-size:10px;padding:4px 0}.xiaotian-calendar .x-day .x-num{font-size:11px}}
 @media(min-width:601px){
  header h1 .title-break{display:none}
 }
@@ -256,12 +271,13 @@ button:active{transform:scale(.98)}
  <button type="button" class="secondary" id="xiaotianReload" style="width:auto">重新整理</button>
 </div>
 <div id="xiaotianStatus" class="status" role="status">載入小天班表中…</div>
-<div id="xiaotianList"></div>
+<div class="xiaotian-legend"><span class="x-leg-dg">東港店</span><span class="x-leg-ch">中華店</span><span class="x-leg-off">休假</span></div>
+<div id="xiaotianCalendar" class="xiaotian-calendar" aria-live="polite"></div>
 <div id="xiaotianEditor" hidden style="border-top:1px solid #e5e8e5;margin-top:14px;padding-top:14px">
  <h3 style="margin:0 0 10px">幹部編輯班表</h3>
  <div class="row">
   <div class="field"><label for="xiaotianDate">日期</label><input id="xiaotianDate" type="date"></div>
-  <div class="field"><label for="xiaotianStore">所在門市</label><select id="xiaotianStore"><option value="DG">東港店</option><option value="CH">中華店</option></select></div>
+  <div class="field"><label for="xiaotianStore">所在門市</label><select id="xiaotianStore"><option value="DG">東港店</option><option value="CH">中華店</option><option value="OFF">休假</option></select></div>
  </div>
  <div class="row">
   <div class="field"><label for="xiaotianHours">上班時間</label><input id="xiaotianHours" placeholder="例如 10:00–22:00"></div>
@@ -462,12 +478,30 @@ function refreshXiaotianEditRight(){
 function renderXiaotian(){
  const month=$('xiaotianMonth');if(!month)return;
  if(!month.value){const n=new Date();month.value=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}`;}
- const list=$('xiaotianList'),status=$('xiaotianStatus');
+ const calendar=$('xiaotianCalendar'),status=$('xiaotianStatus');
  refreshXiaotianEditRight();
- const rows=xiaotianRows.filter(r=>String(r.work_date||'').startsWith(month.value)).sort((a,b)=>a.work_date.localeCompare(b.work_date));
- if(status){status.textContent=rows.length?`本月已排定 ${rows.length} 天。點選日期可載入編輯欄位。`:'這個月份尚無小天班表。';status.className='status';}
- list.innerHTML=rows.length?rows.map(r=>`<button type="button" class="entry xiaotian-entry" data-xiaotian-id="${esc(r.id)}" style="width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid #edf0f2;border-radius:0;padding:13px 2px">
- <span><strong>${esc(r.work_date)}　${r.store_code==='CH'?'中華店':'東港店'}</strong><small>${esc(r.hours_text||'時間未填')}${r.note?'｜'+esc(r.note):''}</small></span><span class="pill">${r.store_code==='CH'?'中華':'東港'}</span></button>`).join(''):'<p class="hint">尚無班表資料，請等幹部排定。</p>';
+ const [year,mon]=month.value.split('-').map(Number);
+ const daysInMonth=new Date(year,mon,0).getDate();
+ const firstDay=new Date(year,mon-1,1).getDay();
+ const rows=xiaotianRows.filter(r=>String(r.work_date||'').startsWith(month.value));
+ const byDate=new Map(rows.map(r=>[r.work_date,r]));
+ const counts={DG:0,CH:0,OFF:0,unset:0};
+ for(let day=1;day<=daysInMonth;day++){const row=byDate.get(`${year}-${String(mon).padStart(2,'0')}-${String(day).padStart(2,'0')}`);if(row&&counts[row.store_code]!==undefined)counts[row.store_code]++;else counts.unset++;}
+ if(status){status.textContent=`本月安排：東港 ${counts.DG} 天・中華 ${counts.CH} 天・休假 ${counts.OFF} 天${counts.unset?`・未排定 ${counts.unset} 天`:''}。`;status.className='status';}
+ const wd=['日','一','二','三','四','五','六'];
+ const today=ymd(new Date());
+ let html=wd.map(d=>`<div class="x-dow">${d}</div>`).join('');
+ for(let i=0;i<firstDay;i++)html+='<div class="x-day blank" aria-hidden="true"></div>';
+ for(let day=1;day<=daysInMonth;day++){
+  const date=`${year}-${String(mon).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+  const row=byDate.get(date),code=row?.store_code||'unset';
+  const label=code==='DG'?'東港店':code==='CH'?'中華店':code==='OFF'?'休假':'未排定';
+  const detail=row?.hours_text||row?.note||'';
+  html+=`<button type="button" class="x-day ${code}${date===today?' today':''}" data-xiaotian-date="${date}" aria-label="${date} ${label}">
+   <span class="x-num">${day}</span><span class="x-mark">${label}</span>${detail?`<span class="hint" style="font-size:10px;text-align:center">${esc(detail)}</span>`:''}
+  </button>`;
+ }
+ calendar.innerHTML=html;
 }
 async function saveXiaotianSchedule(){
  if(!canEditXiaotian||!managerClient)return alert('目前帳號沒有小天班表編輯權限。');
@@ -1035,7 +1069,7 @@ $('xiaotianMonth').addEventListener('change',renderXiaotian);
 $('xiaotianReload').addEventListener('click',async()=>{try{await loadXiaotianSchedule(managerClient||cloudClient);$('xiaotianStatus').textContent='班表已重新整理。'}catch(e){$('xiaotianStatus').textContent='讀取失敗：'+(e.message||'請稍後再試');$('xiaotianStatus').className='status bad'}});
 $('xiaotianSave').addEventListener('click',saveXiaotianSchedule);
 $('xiaotianDelete').addEventListener('click',deleteXiaotianSchedule);
-$('xiaotianList').addEventListener('click',e=>{const b=e.target.closest('[data-xiaotian-id]');if(!b||!canEditXiaotian)return;const r=xiaotianRows.find(x=>x.id===b.dataset.xiaotianId);if(!r)return;$('xiaotianDate').value=r.work_date;$('xiaotianStore').value=r.store_code;$('xiaotianHours').value=r.hours_text||'';$('xiaotianNote').value=r.note||'';$('xiaotianEditor').scrollIntoView({behavior:'smooth',block:'center'})});
+$('xiaotianCalendar').addEventListener('click',e=>{const b=e.target.closest('[data-xiaotian-date]');if(!b||!canEditXiaotian)return;const date=b.dataset.xiaotianDate,r=xiaotianRows.find(x=>x.work_date===date);$('xiaotianDate').value=date;$('xiaotianStore').value=r?.store_code||'DG';$('xiaotianHours').value=r?.hours_text||'';$('xiaotianNote').value=r?.note||'';$('xiaotianEditor').scrollIntoView({behavior:'smooth',block:'center'})});
 $('managerPassword').addEventListener('keydown',e=>{if(e.key==='Enter')managerLogin()});
 $('managerLogout').addEventListener('click',async()=>{try{if(managerClient)await managerClient.auth.signOut()}catch(_){}managerVerified=false;managerUser=null;managerDgMember=false;canEditPtHours=false;refreshXiaotianEditRight();syncExportEntry();$('managerPanel').hidden=true;$('managerLogin').hidden=false;$('managerPassword').value='';$('managerAuthMessage').textContent='已登出幹部管理。';$('managerAuthMessage').className='status';renderAll()});
 $('weekPrev').addEventListener('click',()=>{weekAnchor=addDays(weekAnchor,-7);renderWeek()});

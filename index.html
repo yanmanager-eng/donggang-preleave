@@ -245,7 +245,7 @@ button:active{transform:scale(.98)}
 </div>
 <div class="sheet-scroll"><table class="sheet-table"><colgroup id="weekCols"></colgroup><thead id="weekHead"></thead><tbody id="weekBody"></tbody></table></div>
 <p class="sheet-note" id="weekNoteStaff">粉色是已核准的休，黃色是還沒核准。空白代表該班出勤。兼職人員依每日排定時間出勤，請以當週班表為準。</p>
-<p class="sheet-note" id="weekNoteManager" hidden>粉色是已核准的休，黃色是還沒核准。空白代表該班出勤。兼職上班時間由集團擁有者或東港店店長登入後填：手機點當天卡片，電腦填在藍底格子。有休假的日子不能改成上班。</p>
+<p class="sheet-note" id="weekNoteManager" hidden>粉色是已核准的休，黃色是還沒核准。空白代表該班出勤。兼職上班時間由集團首腦、店長、領班或實習幹部登入後填：手機點當天卡片，電腦填在藍底格子。有休假的日子不能改成上班。</p>
 <p id="ptHourStatus" class="status" hidden role="status"></p>
 </section>
 <div class="card" id="monthCard">
@@ -339,7 +339,7 @@ const staff = [
 {name:'顏志添（小天）',short:'小天',shift:'早班',hours:'10:00–∞',aliases:['小天','顏志添']},
 {name:'林文明',short:'文明',shift:'早班',hours:'10:00–21:00',aliases:['文明']},
 {name:'柒柒',short:'柒柒',shift:'中班',hours:'11:00–20:00',aliases:['許堤尹','琝尹','許瑅尹','瑅尹']},
-{name:'阿威',short:'阿威',shift:'中班',hours:'12:00–21:00',aliases:['伍志威','志威']},
+{name:'阿威',short:'阿威',shift:'PT',hours:'依每日排定',pt:true,aliases:['伍志威','志威']}, 
 {name:'林展宇',short:'展宇',shift:'中班',hours:'12:00–翌01:00',aliases:['展宇']},
 {name:'蔡語晴',short:'語晴',shift:'晚班',hours:'16:00–翌01:00',aliases:['語晴']},
 {name:'蔡依珊',short:'依珊',shift:'晚班',hours:'16:30–翌01:00',aliases:['依珊']},
@@ -417,8 +417,8 @@ function refreshPtEditRight(){
  const user=managerUser;
  const role=String(user&&user.role||'');
  const active=!!(managerVerified&&managerClient&&user&&user.is_active===true);
- const designatedPtEditor=!!(active&&managerDgMember&&role==='supervisor'&&String(user.id||'').toLowerCase()==='72afca49-99c4-4225-8ca6-5c1d815ef267'&&String(user.employee_no||'').trim().toUpperCase()==='DG012602');
- canEditPtHours=!!(active&&(role==='owner'||(role==='manager'&&managerDgMember)||designatedPtEditor));
+ const dgCadre=['manager','supervisor','trainee_manager'].includes(role);
+ canEditPtHours=!!(active&&(role==='owner'||(dgCadre&&managerDgMember)));
  syncExportEntry();
 }
 async function refreshRecords(client=cloudClient){
@@ -847,7 +847,7 @@ function renderDayBoard(){
 }
 async function savePtHour(name,date,raw){
  refreshPtEditRight();
- if(!canEditPtHours){alert('只有集團擁有者或東港店店長可以修改兼職上班時間。');return}
+ if(!canEditPtHours){alert('只有集團首腦或東港店幹部（店長、領班、實習幹部）可以修改兼職上班時間。');return}
  const person=personByName(name);
  if(person&&leaveMark(person,date)){alert('這天已有休假（已核准或待核准），不能再排上班時間。');return}
  const hour=String(raw||'').trim().replace(/-/g,'–').slice(0,24);

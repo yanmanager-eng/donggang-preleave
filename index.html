@@ -248,6 +248,29 @@ button:active{transform:scale(.98)}
 <p class="sheet-note" id="weekNoteManager" hidden>粉色是已核准的休，黃色是還沒核准。空白代表該班出勤。兼職上班時間由集團首腦、店長、領班或實習幹部登入後填：手機點當天卡片，電腦填在藍底格子。有休假的日子不能改成上班。</p>
 <p id="ptHourStatus" class="status" hidden role="status"></p>
 </section>
+<section class="card" id="xiaotianCard">
+<h2>小天班表｜中華・東港</h2>
+<p class="hint">全體員工皆可查看小天每日所在門市、上班時間及備註。班表由授權幹部維護。</p>
+<div class="row" style="align-items:end">
+ <div class="field"><label for="xiaotianMonth">查看月份</label><input id="xiaotianMonth" type="month"></div>
+ <button type="button" class="secondary" id="xiaotianReload" style="width:auto">重新整理</button>
+</div>
+<div id="xiaotianStatus" class="status" role="status">載入小天班表中…</div>
+<div id="xiaotianList"></div>
+<div id="xiaotianEditor" hidden style="border-top:1px solid #e5e8e5;margin-top:14px;padding-top:14px">
+ <h3 style="margin:0 0 10px">幹部編輯班表</h3>
+ <div class="row">
+  <div class="field"><label for="xiaotianDate">日期</label><input id="xiaotianDate" type="date"></div>
+  <div class="field"><label for="xiaotianStore">所在門市</label><select id="xiaotianStore"><option value="DG">東港店</option><option value="CH">中華店</option></select></div>
+ </div>
+ <div class="row">
+  <div class="field"><label for="xiaotianHours">上班時間</label><input id="xiaotianHours" placeholder="例如 10:00–22:00"></div>
+  <div class="field"><label for="xiaotianNote">備註</label><input id="xiaotianNote" maxlength="200" placeholder="選填"></div>
+ </div>
+ <div class="row"><button type="button" class="primary" id="xiaotianSave">儲存班表</button><button type="button" class="danger" id="xiaotianDelete">刪除此日安排</button></div>
+ <p class="hint">只有集團首腦，以及中華／東港具有效門市權限的店長、領班、實習幹部可以修改。</p>
+</div>
+</section>
 <div class="card" id="monthCard">
 <h2>全體員工預排假總覽</h2>
 <div class="row"><div class="field"><label for="overviewMonth">查看月份</label><input id="overviewMonth" type="month"></div><div class="field"><label for="filterShift">班別篩選</label><select id="filterShift"><option value="全部">全部班別</option><option value="早班">早班</option><option value="中班">中班</option><option value="晚班">晚班</option><option value="待確認">待確認</option></select></div></div>
@@ -328,6 +351,7 @@ button:active{transform:scale(.98)}
 <nav class="dock" aria-label="主要導覽">
 <button type="button" data-go="monthCard" class="on"><span class="nav-icon">▦</span><span>月曆總覽</span></button>
 <button type="button" data-go="weekSheet"><span class="nav-icon">▤</span><span>週假表</span></button>
+<button type="button" data-go="xiaotianCard"><span class="nav-icon">★</span><span>小天班表</span></button>
 <button type="button" data-go="leaveCard"><span class="nav-icon">＋</span><span>我要排假</span></button>
 <button type="button" data-go="managerCard"><span class="nav-icon">⌘</span><span>幹部管理</span></button>
 <button type="button" data-go="exportCard" hidden><span class="nav-icon">▣</span><span>輸出</span></button>
@@ -349,6 +373,7 @@ const staff = [
 ];
 const people = staff.filter((s,i)=>staff.findIndex(x=>x.name===s.name)===i);
 let ptRows=[], weekAnchor=null, selectedOffset=null, ptSaving=new Set();
+let xiaotianRows=[], canEditXiaotian=false;
 function mondayOf(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const day=x.getDay();x.setDate(x.getDate()+(day===0?-6:1-day));return x}
 function addDays(date,n){const d=new Date(date.getFullYear(),date.getMonth(),date.getDate());d.setDate(d.getDate()+n);return d}
 function ymd(d){return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
@@ -420,6 +445,53 @@ function refreshPtEditRight(){
  const dgCadre=['manager','supervisor','trainee_manager'].includes(role);
  canEditPtHours=!!(active&&(role==='owner'||(dgCadre&&managerDgMember)));
  syncExportEntry();
+}
+async function loadXiaotianSchedule(client=cloudClient){
+ const {data,error}=await client.from('dg_xiaotian_schedule').select('id,work_date,store_code,hours_text,note,updated_at').order('work_date');
+ if(error) throw error;
+ xiaotianRows=data||[];
+ renderXiaotian();
+}
+function refreshXiaotianEditRight(){
+ const role=String(managerUser&&managerUser.role||'');
+ canEditXiaotian=!!(managerVerified&&managerClient&&managerUser&&managerUser.is_active===true&&(
+  role==='owner'||(['manager','supervisor','trainee_manager'].includes(role)&&managerDgMember)
+ ));
+ const editor=$('xiaotianEditor');if(editor)editor.hidden=!canEditXiaotian;
+}
+function renderXiaotian(){
+ const month=$('xiaotianMonth');if(!month)return;
+ if(!month.value){const n=new Date();month.value=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}`;}
+ const list=$('xiaotianList'),status=$('xiaotianStatus');
+ refreshXiaotianEditRight();
+ const rows=xiaotianRows.filter(r=>String(r.work_date||'').startsWith(month.value)).sort((a,b)=>a.work_date.localeCompare(b.work_date));
+ if(status){status.textContent=rows.length?`本月已排定 ${rows.length} 天。點選日期可載入編輯欄位。`:'這個月份尚無小天班表。';status.className='status';}
+ list.innerHTML=rows.length?rows.map(r=>`<button type="button" class="entry xiaotian-entry" data-xiaotian-id="${esc(r.id)}" style="width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid #edf0f2;border-radius:0;padding:13px 2px">
+ <span><strong>${esc(r.work_date)}　${r.store_code==='CH'?'中華店':'東港店'}</strong><small>${esc(r.hours_text||'時間未填')}${r.note?'｜'+esc(r.note):''}</small></span><span class="pill">${r.store_code==='CH'?'中華':'東港'}</span></button>`).join(''):'<p class="hint">尚無班表資料，請等幹部排定。</p>';
+}
+async function saveXiaotianSchedule(){
+ if(!canEditXiaotian||!managerClient)return alert('目前帳號沒有小天班表編輯權限。');
+ const date=$('xiaotianDate').value,store=$('xiaotianStore').value,hours=$('xiaotianHours').value.trim(),note=$('xiaotianNote').value.trim();
+ if(!date||!hours)return alert('請填寫日期及上班時間。');
+ const btn=$('xiaotianSave');btn.disabled=true;
+ try{
+  const {error}=await managerClient.from('dg_xiaotian_schedule').upsert({work_date:date,store_code:store,hours_text:hours,note,updated_by:managerUser.id},{onConflict:'work_date'});
+  if(error)throw error;
+  await loadXiaotianSchedule(managerClient);
+  $('xiaotianMonth').value=date.slice(0,7);renderXiaotian();
+  alert('小天班表已儲存。');
+ }catch(e){alert('儲存失敗：'+(e.message||'請稍後再試'))}
+ finally{btn.disabled=false}
+}
+async function deleteXiaotianSchedule(){
+ if(!canEditXiaotian||!managerClient)return;
+ const date=$('xiaotianDate').value;if(!date)return alert('請先選擇日期。');
+ if(!confirm(`確定刪除 ${date} 的小天班表？`))return;
+ try{
+  const {error}=await managerClient.from('dg_xiaotian_schedule').delete().eq('work_date',date);
+  if(error)throw error;
+  await loadXiaotianSchedule(managerClient);alert('已刪除該日安排。');
+ }catch(e){alert('刪除失敗：'+(e.message||'請稍後再試'))}
 }
 async function refreshRecords(client=cloudClient){
  const {data,error}=await client.from('dg_preleave_requests').select('id,employee_name,leave_date,leave_period,reason,status,submitted_at,reviewed_by,reviewed_at').eq('store_id',STORE_ID).order('leave_date').order('submitted_at');
@@ -884,7 +956,7 @@ async function savePtHour(name,date,raw){
  }
  finally{ptSaving.delete(key)}
 }
-function renderAll(){syncAudienceCopy();renderWeek();renderCalendar();renderOverview();renderManage();renderExport()}
+function renderAll(){syncAudienceCopy();renderWeek();renderCalendar();renderOverview();renderManage();renderExport();renderXiaotian()}
 /* 與 ZDOS 正式雲端登入（AUTH-004）同一套工號→Auth Email 規則；不可改用本機 store_accounts 明文密碼。 */
 const AUTH004_NEW_EMP_NO_RE=/^[A-Za-z]{2}\d{6}$/;
 const AUTH004_BETA_TEST_EMP_NO_RE=/^T\d{4}$/i;
@@ -948,19 +1020,24 @@ async function managerLogin(){
   if(memberError)throw new Error('無法確認門市權限，請稍後再試。');
   const canDG=(members||[]).some(m=>String(m.stores?.code||'').toUpperCase()==='DG'&&m.stores?.is_active!==false);
   if(!canDG&&profile.role!=='owner')throw new Error('此帳號沒有東港店管理權限。');
-  managerVerified=true; managerUser=profile; managerDgMember=canDG; refreshPtEditRight();
+  managerVerified=true; managerUser=profile; managerDgMember=canDG; refreshPtEditRight(); refreshXiaotianEditRight();
   addManagerSelfOption();
   $('managerLogin').hidden=true; $('managerPanel').hidden=false;
   $('managerIdentity').textContent=`已驗證：${profile.display_name||profile.employee_no}｜${({owner:'集團首腦',manager:'店長',supervisor:'領班',trainee_manager:'實習幹部'})[profile.role]||profile.role}`;
   await refreshRecords(managerClient);msg.textContent='驗證成功，雲端資料已載入。';msg.className='status ok';renderManage();
  }catch(e){
   try{if(managerClient)await managerClient.auth.signOut()}catch(_){}
-  managerVerified=false;managerUser=null;managerDgMember=false;canEditPtHours=false;msg.textContent=e.message||'登入失敗，請稍後再試。';msg.className='status bad';
+  managerVerified=false;managerUser=null;managerDgMember=false;canEditPtHours=false;refreshXiaotianEditRight();msg.textContent=e.message||'登入失敗，請稍後再試。';msg.className='status bad';
  }finally{btn.disabled=false;btn.textContent='登入'}
 }
 $('managerLoginBtn').addEventListener('click',managerLogin);
+$('xiaotianMonth').addEventListener('change',renderXiaotian);
+$('xiaotianReload').addEventListener('click',async()=>{try{await loadXiaotianSchedule(managerClient||cloudClient);$('xiaotianStatus').textContent='班表已重新整理。'}catch(e){$('xiaotianStatus').textContent='讀取失敗：'+(e.message||'請稍後再試');$('xiaotianStatus').className='status bad'}});
+$('xiaotianSave').addEventListener('click',saveXiaotianSchedule);
+$('xiaotianDelete').addEventListener('click',deleteXiaotianSchedule);
+$('xiaotianList').addEventListener('click',e=>{const b=e.target.closest('[data-xiaotian-id]');if(!b||!canEditXiaotian)return;const r=xiaotianRows.find(x=>x.id===b.dataset.xiaotianId);if(!r)return;$('xiaotianDate').value=r.work_date;$('xiaotianStore').value=r.store_code;$('xiaotianHours').value=r.hours_text||'';$('xiaotianNote').value=r.note||'';$('xiaotianEditor').scrollIntoView({behavior:'smooth',block:'center'})});
 $('managerPassword').addEventListener('keydown',e=>{if(e.key==='Enter')managerLogin()});
-$('managerLogout').addEventListener('click',async()=>{try{if(managerClient)await managerClient.auth.signOut()}catch(_){}managerVerified=false;managerUser=null;managerDgMember=false;canEditPtHours=false;syncExportEntry();$('managerPanel').hidden=true;$('managerLogin').hidden=false;$('managerPassword').value='';$('managerAuthMessage').textContent='已登出幹部管理。';$('managerAuthMessage').className='status';renderAll()});
+$('managerLogout').addEventListener('click',async()=>{try{if(managerClient)await managerClient.auth.signOut()}catch(_){}managerVerified=false;managerUser=null;managerDgMember=false;canEditPtHours=false;refreshXiaotianEditRight();syncExportEntry();$('managerPanel').hidden=true;$('managerLogin').hidden=false;$('managerPassword').value='';$('managerAuthMessage').textContent='已登出幹部管理。';$('managerAuthMessage').className='status';renderAll()});
 $('weekPrev').addEventListener('click',()=>{weekAnchor=addDays(weekAnchor,-7);renderWeek()});
 $('weekNext').addEventListener('click',()=>{weekAnchor=addDays(weekAnchor,7);renderWeek()});
 $('weekThis').addEventListener('click',()=>{weekAnchor=mondayOf(new Date());selectedOffset=null;renderWeek()});
@@ -1001,10 +1078,11 @@ $('dayStrip').addEventListener('click',e=>{const btn=e.target.closest('[data-off
 $('dayCards').addEventListener('click',e=>{const card=e.target.closest('.staffcard');if(!card||e.target.closest('input'))return;const input=card.querySelector('input.pt-time');if(input)input.focus()});
 function activateView(id){
  if(id==='exportCard'&&!canEditPtHours) id='monthCard';
- const ids=['monthCard','weekSheet','leaveCard','managerCard','exportCard'];
+ const ids=['monthCard','weekSheet','xiaotianCard','leaveCard','managerCard','exportCard'];
  ids.forEach(viewId=>{const node=$(viewId);if(node)node.classList.toggle('view-hidden',viewId!==id)});
  document.querySelectorAll('.dock button').forEach(b=>b.classList.toggle('on',b.dataset.go===id));
  if(id==='exportCard') renderExport();
+ if(id==='xiaotianCard') renderXiaotian();
  window.scrollTo({top:0,behavior:'smooth'});
 }
 document.querySelector('.dock').addEventListener('click',e=>{
@@ -1061,6 +1139,7 @@ $('import').addEventListener('change',async e=>{
 });
 function download(name,data,type){const a=document.createElement('a');const url=URL.createObjectURL(new Blob([data],{type}));a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 populate();renderAll();
+loadXiaotianSchedule().catch(e=>{const st=$('xiaotianStatus');if(st){st.textContent='小天班表載入失敗：'+(e.message||'請稍後重試');st.className='status bad'}});
 refreshRecords().then(flags=>{if(flags&&flags.ptError){msg('休假資料已同步。兼職上班時間請看週假表的提示。');return}msg('雲端連線成功，預排紀錄已同步。')}).catch(e=>{msg('雲端連線失敗，尚未送出任何資料：'+(e.message||'請稍後重試'),true)});
 })();
 </script>

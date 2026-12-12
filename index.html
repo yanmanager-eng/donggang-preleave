@@ -244,6 +244,8 @@ button:active{transform:scale(.98)}
 body{padding-bottom:calc(110px + env(safe-area-inset-bottom, 0px))}
 html{scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom, 0px))}
 .dock{position:fixed;left:50%;right:auto;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom, 0px));margin:0;box-sizing:border-box}
+
+.legacy-scroll{overflow:auto;max-height:65vh}.legacy-table{border-collapse:separate;border-spacing:0;width:max-content;font-size:13px;color:#111}.legacy-table th,.legacy-table td{border-right:1px solid #222;border-bottom:1px solid #222;min-width:38px;height:32px;text-align:center;padding:3px}.legacy-table th:first-child,.legacy-table td:first-child{position:sticky;left:0;z-index:2;min-width:150px}.legacy-table thead th{position:sticky;top:0;background:#fff;z-index:3}.legacy-table thead tr:nth-child(2) th{top:32px}.legacy-table thead th:first-child{z-index:4;background:#999;color:white}.legacy-table .weekend{background:#ff3030}.legacy-table .early td{background:#a4c2e9}.legacy-table .middle td{background:#ff9900}.legacy-table .late td{background:#76a5af}.legacy-table td.off{background:white;color:#e00000;font-weight:bold}.legacy-table td.pending{background:#fff1c4;color:#9a6416}.legacy-table td:last-child{background:#ddd;color:#c00}.legacy-table .total td{background:#ffff00}.legacy-table .note td{background:#111;color:white}.dock button{white-space:normal;line-height:1.15;overflow-wrap:anywhere}
 </style>
 <meta name="zdos-supabase-url" content="https://ulbaleegutbiyxctqrth.supabase.co">
 <meta name="zdos-supabase-anon-key" content="sb_publishable_S4mqjBsV_5NILsEVB8g1lg_OQAciXcO">
@@ -368,13 +370,13 @@ html{scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom, 0px))}
 <button type="button" id="exportSaveClose">關閉圖片</button>
 </div>
 </section>
-<nav class="dock" aria-label="主要導覽">
+<section id="legacyCard" class="card view-hidden"><h2>中東舊班表</h2><div class="row"><div class="field"><label for="legacyStore">門市</label><select id="legacyStore"><option value="DG">東港店</option><option value="CH">中華店</option></select></div><div class="field"><label for="legacyMonth">月份</label><input type="month" id="legacyMonth"></div></div><p id="legacyHint" class="hint"></p><div class="legacy-scroll"><table class="legacy-table" id="legacyTable"></table></div></section><nav class="dock" aria-label="主要導覽">
 <button type="button" data-go="monthCard" class="on"><span class="nav-icon">▦</span><span>月曆總覽</span></button>
 <button type="button" data-go="weekSheet"><span class="nav-icon">▤</span><span>週假表</span></button>
 <button type="button" data-go="xiaotianCard"><span class="nav-icon">★</span><span>小天班表</span></button>
 <button type="button" data-go="leaveCard"><span class="nav-icon">＋</span><span>我要排假</span></button>
 <button type="button" data-go="managerCard"><span class="nav-icon">⌘</span><span>幹部管理</span></button>
-<button type="button" data-go="exportCard" hidden><span class="nav-icon">▣</span><span>輸出</span></button>
+<button type="button" data-go="legacyCard"><span class="nav-icon">▦</span><span>中東舊班表</span></button><button type="button" data-go="exportCard" hidden><span class="nav-icon">▣</span><span>輸出</span></button>
 </nav>
 <script>
 (function(){
@@ -470,7 +472,7 @@ async function loadXiaotianSchedule(client=cloudClient){
  const {data,error}=await client.from('dg_xiaotian_schedule').select('id,work_date,store_code,hours_text,note,updated_at').order('work_date');
  if(error) throw error;
  xiaotianRows=data||[];
- renderXiaotian();
+ renderXiaotian();renderLegacy();
 }
 function refreshXiaotianEditRight(){
  const role=String(managerUser&&managerUser.role||'');
@@ -994,7 +996,41 @@ async function savePtHour(name,date,raw){
  }
  finally{ptSaving.delete(key)}
 }
-function renderAll(){syncAudienceCopy();renderWeek();renderCalendar();renderOverview();renderManage();renderExport();renderXiaotian()}
+
+const legacyCH=[
+['阿洋','10-21','early',[5,10,17,23,24],[],true],
+['小豬','10-15','early',[13,18,19,20,21,22,23],[],true],
+['阿緯','12-21','early',[3,4,7,8,12,15,22,28]],
+['大亨','12-23','early',[2,5,6,16,27,28],[[18,'早'],[19,'早'],[20,'早'],[21,'早'],[22,'早'],[26,'早']]],
+['麻糬','12-17','early',[3,9,10,11,16,19,23,30]],
+['小天','','middle',[2,9,23,30],[[1,'東'],[5,'早'],[6,'東'],[10,'早'],[12,'東'],[13,'早'],[14,'東'],[15,'東'],[16,'東'],[17,'早'],[18,'東'],[19,'東'],[20,'東'],[21,'東'],[22,'早'],[25,'早'],[26,'早'],[28,'東'],[31,'東']]],
+['麵麵','19-00','middle',[2,6,12,13,20,21,25,26,27]],
+['阿哲','18-23','middle',[1,4,8,9,13,14,20,21,22,27,28]],
+['勇哥','18-05','late',[5,6,15,24,25],[[31,'禁']]],
+['小高','16-05','late',[4,8,12,18,26,27,28],[[31,'禁']]],
+['展宇','18-05','late',[1,9,10,14,25,30],[[7,'上'],[19,'東'],[23,'下'],[31,'東']]],
+['阿勝','18-05','late',[13,18,19,20,21,22,23],[[3,'下'],[17,'下'],[31,'禁']]],
+['小瑄','20-05','late',[4,5,9,10,16,17,24,29],[[7,'病'],[31,'禁']]],
+['阿義','22-03','late',[1,5,6,7,13,14,20,21,28,29,30,31]]
+];
+function renderLegacy(){
+ const el=$('legacyTable');if(!el)return;
+ const month=$('legacyMonth');if(!month.value)month.value=taipeiYearMonth();
+ const [y,m]=month.value.split('-').map(Number);if(!y||!m)return;
+ const ch=$('legacyStore').value==='CH', n=new Date(y,m,0).getDate(), days=Array.from({length:n},(_,i)=>i+1), date=d=>ymd(new Date(y,m-1,d));
+ $('legacyHint').textContent=ch?'中華店：2026 年 12 月正式班表截圖轉錄，尚未連接即時資料。':'東港店：依現有休假、兼職工時及跨店班表顯示；人數為已知排班估計，非打卡出勤。';
+ if(ch&&month.value!=='2026-12'){el.innerHTML='<tbody><tr><td>此月份尚無中華班表資料</td></tr></tbody>';return}
+ const rows=ch?legacyCH.map(([name,hours,group,off,marks=[],early=false])=>({name,hours,group,cells:days.map(d=>({text:off.includes(d)?'休':(marks.find(x=>x[0]===d)?.[1]|| (early?'早':'')),kind:off.includes(d)?'off':''}))})):people.map(p=>({name:p.short,hours:p.hours,group:p.shift==='早班'?'early':p.shift==='中班'?'middle':'late',cells:days.map(d=>{const key=date(d);if(p.short==='小天'){const x=xiaotianRows.find(r=>r.work_date===key);return {text:x?.store_code==='OFF'?'休':x?.store_code==='CH'?'中':x?.store_code==='DG'?(x.hours_text||''):'未排',kind:x?.store_code==='OFF'?'off':''}}const mark=leaveMark(p,key);return mark?{text:mark.text,kind:mark.pending?'pending':'off'}:{text:p.pt?(ptHour(p,key)||'未排'):'',kind:''}})}));
+ let out='<thead><tr><th>'+m+'月份</th>'+days.map(d=>'<th>'+d+'</th>').join('')+'<th>休</th></tr><tr><th>星期</th>'+days.map(d=>{const w=new Date(y,m-1,d).getDay();return '<th class="'+(w===0||w===6?'weekend':'')+'">'+'日一二三四五六'[w]+'</th>'}).join('')+'<th></th></tr></thead><tbody><tr class="note"><td>備註</td><td colspan="'+(n+1)+'"></td></tr>';
+ for(const [group,label] of [['early','早班'],['middle','中班'],['late','晚班']]){
+ const list=rows.filter(r=>r.group===group);
+ for(const r of list)out+='<tr class="'+group+'"><td>'+esc(r.name+(r.hours?'（'+r.hours+'）':''))+'</td>'+r.cells.map(c=>'<td class="'+c.kind+'">'+esc(c.text)+'</td>').join('')+'<td>'+r.cells.filter(c=>c.text==='休'&&c.kind==='off').length+'</td></tr>';
+ out+='<tr class="total"><td>'+label+'已知排班人數</td>'+days.map((d,i)=>'<td>'+(ch?'—':list.filter(r=>!['休','上休','下休','未排','中'].includes(r.cells[i].text)).length)+'</td>').join('')+'<td></td></tr>';
+ }el.innerHTML=out+'</tbody>';
+}
+$('legacyStore').addEventListener('change',renderLegacy);$('legacyMonth').addEventListener('change',renderLegacy);
+
+function renderAll(){renderLegacy();syncAudienceCopy();renderWeek();renderCalendar();renderOverview();renderManage();renderExport();renderXiaotian()}
 /* 與 ZDOS 正式雲端登入（AUTH-004）同一套工號→Auth Email 規則；不可改用本機 store_accounts 明文密碼。 */
 const AUTH004_NEW_EMP_NO_RE=/^[A-Za-z]{2}\d{6}$/;
 const AUTH004_BETA_TEST_EMP_NO_RE=/^T\d{4}$/i;
@@ -1117,10 +1153,11 @@ $('dayStrip').addEventListener('click',e=>{const btn=e.target.closest('[data-off
 $('dayCards').addEventListener('click',e=>{const card=e.target.closest('.staffcard');if(!card||e.target.closest('input'))return;const input=card.querySelector('input.pt-time');if(input)input.focus()});
 function activateView(id){
  if(id==='exportCard'&&!canEditPtHours) id='monthCard';
- const ids=['monthCard','weekSheet','xiaotianCard','leaveCard','managerCard','exportCard'];
+ const ids=['monthCard','weekSheet','xiaotianCard','leaveCard','managerCard','exportCard','legacyCard'];
  ids.forEach(viewId=>{const node=$(viewId);if(node)node.classList.toggle('view-hidden',viewId!==id)});
  document.querySelectorAll('.dock button').forEach(b=>b.classList.toggle('on',b.dataset.go===id));
  if(id==='exportCard') renderExport();
+ if(id==='legacyCard') renderLegacy();
  if(id==='xiaotianCard') renderXiaotian();
  window.scrollTo({top:0,behavior:'smooth'});
 }

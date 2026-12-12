@@ -190,7 +190,7 @@ button:active{transform:scale(.98)}
 #monthCard,#leaveCard,#managerCard,#weekSheet{scroll-margin-top:12px;scroll-margin-bottom:110px}
 @media(min-width:761px){
  body{padding:24px 24px 40px}
- .dock{position:sticky;left:auto;transform:none;bottom:auto;width:100%;max-width:620px;margin:18px auto 20px;border-radius:15px}
+ .dock{border-radius:15px}
  .dock button{flex-direction:row;font-size:12px;padding:11px}
  .dock button .nav-icon{font-size:15px}
 }
@@ -240,6 +240,10 @@ button:active{transform:scale(.98)}
 @media(min-width:601px){
  header h1 .title-break{display:none}
 }
+/* Keep navigation visible on every viewport, including installed PWA. */
+body{padding-bottom:calc(110px + env(safe-area-inset-bottom, 0px))}
+html{scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom, 0px))}
+.dock{position:fixed;left:50%;right:auto;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom, 0px));margin:0;box-sizing:border-box}
 </style>
 <meta name="zdos-supabase-url" content="https://ulbaleegutbiyxctqrth.supabase.co">
 <meta name="zdos-supabase-anon-key" content="sb_publishable_S4mqjBsV_5NILsEVB8g1lg_OQAciXcO">

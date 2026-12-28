@@ -283,6 +283,15 @@ html{scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom, 0px))}
 .legacy-color-key .key-original{background:#171717;color:#ff6b78}
 @media print{.sheet-table,.legacy-table,.xiaotian-calendar,.calname,.pill,.staffcard,#exportCard .export-table{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 
+
+/* Employee-selected monthly two-day leave (approved). */
+.calname.selfleave,.pill.selfleave,.legend .lselfleave,.legacy-color-key .key-selfleave{background:#d9c2ff;color:#51238a;border:1px solid #9871d3;font-weight:800}
+.sheet-table td.selfleave,.sheet-table tr.pt td.selfleave,#exportCard .export-table td.selfleave{background:#d9c2ff;color:#51238a;font-weight:800}
+.staffcard.selfleave,.staffcard.pt.selfleave{background:#d9c2ff;border-color:#9871d3}
+.staffcard.selfleave .state{color:#51238a}
+.legacy-table tr.early td.selfleave,.legacy-table tr.middle td.selfleave,.legacy-table tr.late td.selfleave{background:#d9c2ff;color:#51238a;box-shadow:inset 0 0 0 2px #9871d3;font-weight:800}
+.daychip.has-self .mark,.daychip.on.has-self .mark{background:#8452c6;width:8px;height:8px}
+.daychip.on.has-self .mark{box-shadow:0 0 0 1px #fff}
 </style>
 <meta name="zdos-supabase-url" content="https://ulbaleegutbiyxctqrth.supabase.co">
 <meta name="zdos-supabase-anon-key" content="sb_publishable_S4mqjBsV_5NILsEVB8g1lg_OQAciXcO">
@@ -302,8 +311,8 @@ html{scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom, 0px))}
 <div id="dayCards"></div>
 </div>
 <div class="sheet-scroll"><table class="sheet-table"><colgroup id="weekCols"></colgroup><thead id="weekHead"></thead><tbody id="weekBody"></tbody></table></div>
-<p class="sheet-note" id="weekNoteStaff">粉色是已核准的休，黃色是還沒核准。空白代表該班出勤。兼職人員依每日排定時間出勤，請以當週班表為準。</p>
-<p class="sheet-note" id="weekNoteManager" hidden>粉色是已核准的休，黃色是還沒核准。空白代表該班出勤。兼職上班時間由集團首腦、店長、領班或實習幹部登入後填：手機點當天卡片，電腦填在藍底格子。有休假的日子不能改成上班。</p>
+<p class="sheet-note" id="weekNoteStaff">粉色是其他已核准的休，紫色是自行假（已核准），黃色是還沒核准。空白代表該班出勤。兼職人員依每日排定時間出勤，請以當週班表為準。</p>
+<p class="sheet-note" id="weekNoteManager" hidden>粉色是其他已核准的休，紫色是自行假（已核准），黃色是還沒核准。空白代表該班出勤。兼職上班時間由集團首腦、店長、領班或實習幹部登入後填：手機點當天卡片，電腦填在藍底格子。有休假的日子不能改成上班。</p>
 <p id="ptHourStatus" class="status" hidden role="status"></p>
 </section>
 <section class="card" id="xiaotianCard">
@@ -333,7 +342,7 @@ html{scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom, 0px))}
 <div class="card" id="monthCard">
 <h2>全體員工預排假總覽</h2>
 <div class="row"><div class="field"><label for="overviewMonth">查看月份</label><input id="overviewMonth" type="month"></div><div class="field"><label for="filterShift">班別篩選</label><select id="filterShift"><option value="全部">全部班別</option><option value="早班">早班</option><option value="中班">中班</option><option value="晚班">晚班</option><option value="待確認">待確認</option></select></div></div>
-<div class="legend"><span class="lmanager" id="legendManager" hidden>藍色：幹部排假</span><span class="lapproved">綠色：已核准</span><span class="lpending">黃色：未核准／待審核</span></div>
+<div class="legend"><span class="lmanager" id="legendManager" hidden>藍色：幹部排假</span><span class="lapproved">綠色：其他已核准</span><span class="lselfleave">紫色：自行假（已核准）</span><span class="lpending">黃色：未核准／待審核</span></div>
 <div id="calendar" class="monthcal" aria-live="polite"></div>
 <div id="calpop" class="calpop" hidden role="dialog" aria-label="預排假明細"></div>
 <h3 style="font-size:15px;margin:18px 0 8px">本月預排假明細</h3><div id="overview"></div>
@@ -407,7 +416,7 @@ html{scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom, 0px))}
 <button type="button" id="exportSaveClose">關閉圖片</button>
 </div>
 </section>
-<section id="legacyCard" class="card view-hidden"><h2>中東舊班表</h2><div class="row"><div class="field"><label for="legacyStore">門市</label><select id="legacyStore"><option value="DG">東港店</option><option value="CH">中華店</option></select></div><div class="field"><label for="legacyMonth">月份</label><input type="month" id="legacyMonth"></div></div><p id="legacyHint" class="hint"></p><div id="legacyLegend" class="legacy-color-key"><span class="key-off">休假／特殊標記</span><span class="key-pending">待核准</span><span id="legacyBlackLegend" class="key-original" hidden>原表黑底標記</span></div><div class="legacy-scroll"><table class="legacy-table" id="legacyTable"></table></div></section><nav class="dock" aria-label="主要導覽">
+<section id="legacyCard" class="card view-hidden"><h2>中東舊班表</h2><div class="row"><div class="field"><label for="legacyStore">門市</label><select id="legacyStore"><option value="DG">東港店</option><option value="CH">中華店</option></select></div><div class="field"><label for="legacyMonth">月份</label><input type="month" id="legacyMonth"></div></div><p id="legacyHint" class="hint"></p><div id="legacyLegend" class="legacy-color-key"><span class="key-off">休假／特殊標記</span><span class="key-pending">待核准</span><span id="legacySelfLegend" class="key-selfleave">自行假（已核准）</span><span id="legacyBlackLegend" class="key-original" hidden>原表黑底標記</span></div><div class="legacy-scroll"><table class="legacy-table" id="legacyTable"></table></div></section><nav class="dock" aria-label="主要導覽">
 <button type="button" data-go="monthCard" class="on"><span class="nav-icon">▦</span><span>月曆總覽</span></button>
 <button type="button" data-go="weekSheet"><span class="nav-icon">▤</span><span>週假表</span></button>
 <button type="button" data-go="xiaotianCard"><span class="nav-icon">★</span><span>小天班表</span></button>
@@ -452,7 +461,7 @@ function visiblePeople(list){
   else if(periods.has('上午'))period='上午';
   else if(periods.has('下午'))period='下午';
   const pending=rows.every(r=>r.status==='pending');
-  const sample=rows.find(r=>r.status!=='pending')||rows[0];
+  const sample=rows.find(r=>r.status==='approved'&&selfSelected(r))||rows.find(r=>r.status!=='pending')||rows[0];
   return Object.assign({},sample,{period,status:pending?'pending':sample.status});
  });
 }
@@ -597,19 +606,41 @@ function periodMark(period){return period==='上午'?'上':period==='下午'?'�
 function shiftOf(name){return personByName(name)?.shift||'待確認'}
 function dateFmt(s){const [y,m,d]=s.split('-');return `${y}/${m}/${d}`}
 function statusName(s){return ({pending:'待審核',approved:'已核准',rejected:'已退回'})[s]||s}
-const MANAGER_MARK='【幹部排】';
+const MANAGER_MARK='【幹部排】', SELF_MARK='【自行假】';
 function managerScheduled(r){
- if(String(r&&r.reason||'').indexOf(MANAGER_MARK)===0)return true;
+ if(String(r&&r.reason||'').startsWith(SELF_MARK))return false;
+ if(String(r&&r.reason||'').startsWith(MANAGER_MARK))return true;
  if(!r||r.status!=='approved'||!r.createdAt||!r.reviewedAt)return false;
  const gap=Math.abs(new Date(r.reviewedAt)-new Date(r.createdAt));
  return gap>=0&&gap<=30000;
 }
-function shownReason(reason){return String(reason||'').replace(/^【幹部排】/,'')}
-function leaveClass(r){return managerScheduled(r)?'manager':(r.status==='approved'?'approved':'pending')}
-function leaveLabel(r){return managerScheduled(r)?'幹部排假':statusName(r.status)}
+function shownReason(reason){return String(reason||'').replace(/^【(?:幹部排|自行假)】/,'')}
+function legacySelfEvidence(r){
+ if(!r||managerScheduled(r))return false;
+ const reason=String(r.reason||'');
+ if(/^(?:自行假|自行預排|員工自行預排)(?:[：:；;\s]|$)/.test(reason))return true;
+ if(/正式班表|班表匯入|補登|批次匯入/.test(reason))return false;
+ if(!r.createdAt||!r.reviewedAt||!r.reviewedBy)return false;
+ const submitted=new Date(r.createdAt),reviewed=new Date(r.reviewedAt);
+ if(!Number.isFinite(+submitted)||!Number.isFinite(+reviewed)||reviewed-submitted<=30000)return false;
+ const {year,month}=taipeiYearMonth(submitted);
+ return `${year}-${pad(month)}`<String(r.date||'').slice(0,7);
+}
+function selfSelected(r){
+ if(!r)return false;
+ if(String(r.reason||'').startsWith(SELF_MARK))return true;
+ if(!legacySelfEvidence(r))return false;
+ const month=String(r.date||'').slice(0,7);
+ // Old records had no self-selected origin marker. Only infer when the existing
+ // employee flow has matching submission/review evidence and no more than two dates.
+ const eligible=records.filter(x=>x.status!=='rejected'&&samePerson(x.name,r.name)&&String(x.date||'').startsWith(month)&&(String(x.reason||'').startsWith(SELF_MARK)||legacySelfEvidence(x)));
+ return new Set([r.date,...eligible.map(x=>x.date)]).size<=2;
+}
+function leaveClass(r){return r.status==='rejected'?'rejected':r.status!=='approved'?'pending':selfSelected(r)?'selfleave':managerScheduled(r)?'manager':'approved'}
+function leaveLabel(r){return r.status==='approved'&&selfSelected(r)?'自行假｜已核准':r.status==='approved'&&managerScheduled(r)?'幹部排假':statusName(r.status)}
 function staffAudience(){return !managerVerified}
 function audienceLeaveClass(r){const cls=leaveClass(r);return staffAudience()&&cls==='manager'?'approved':cls}
-function audienceLeaveLabel(r){return staffAudience()&&managerScheduled(r)?statusName(r.status):leaveLabel(r)}
+function audienceLeaveLabel(r){return staffAudience()&&leaveClass(r)==='manager'?statusName(r.status):leaveLabel(r)}
 function syncAudienceCopy(){
  const staff=staffAudience();
  const staffNote=$('weekNoteStaff'),mgrNote=$('weekNoteManager'),legend=$('legendManager');
@@ -674,7 +705,7 @@ function renderCalendar(){
   html+=`<div class="calday ${date===today?'today':''}"><div class="calnum">${d}</div>${names?`<div class="calnames">${names}</div>`:''}</div>`;
  }
  let blank=0; while((offset+days+blank)%7!==0){html+='<div class="calday blank" aria-hidden="true"></div>';blank++}
- const calHint=staffAudience()?'整月班表直接寫在日期格子裡。點名字會顯示完整姓名、班別、休假時段與狀態。全天只寫名字；上午、下午會加「上」「下」。綠色是已核准，黃色是待審核。':'整月班表直接寫在日期格子裡。例如 11/1 顏志添休，該格顯示「志添」。點名字會浮出完整姓名、班別、時段與備註。全天只寫名字；上午、下午會加「上」「下」。藍色是幹部直接排的假，綠色是已核准的員工申請，黃色是待審核。';
+ const calHint=staffAudience()?'整月班表直接寫在日期格子裡。點名字會顯示完整姓名、班別、休假時段與狀態。全天只寫名字；上午、下午會加「上」「下」。綠色是其他已核准，紫色是員工自行選的兩天假（已核准），黃色是待審核。':'整月班表直接寫在日期格子裡。例如 11/1 顏志添休，該格顯示「志添」。點名字會浮出完整姓名、班別、時段與備註。全天只寫名字；上午、下午會加「上」「下」。藍色是幹部直接排的假，紫色是自行假（已核准），綠色是其他已核准，黃色是待審核。';
  $('calendar').innerHTML=`<div class="grid">${html}</div><p class="hint">${calHint}</p>`;
 }
 function renderSelection(){$('selection').textContent=selected.length?`已選日期：${selected.map(dateFmt).join('、')}（${selected.length}/2 天）`:'尚未選擇日期。'}
@@ -694,13 +725,13 @@ async function submit(){
  for(const date of dates){const error=conflicts(name,date,period);if(error){msg(`${dateFmt(date)}：${error}`,true);return}}
  try{
   $('submit').disabled=true;
-  const payload=dates.map(date=>({store_id:STORE_ID,employee_name:name,leave_date:date,leave_period:period,reason,status:'pending'}));
+  const payload=dates.map(date=>({store_id:STORE_ID,employee_name:name,leave_date:date,leave_period:period,reason:SELF_MARK+reason,status:'pending'}));
   const {error}=await cloudClient.from('dg_preleave_requests').insert(payload);
   if(error)throw error;
   await refreshRecords();
   $('date1').value='';$('date2').value='';$('reason').value='';
   if(dates[0]) weekAnchor=mondayOf(new Date(dates[0]+'T00:00:00'));
-  msg('已送出。週假表已標成休假，黃色代表還沒核准。');$('weekSheet').scrollIntoView({behavior:'smooth',block:'start'});
+  msg('已送出。黃色代表待核准，核准後自行假將以紫色顯示。');$('weekSheet').scrollIntoView({behavior:'smooth',block:'start'});
  }catch(e){msg('雲端送出失敗：'+(e.message||'請重新整理後再試'),true)}finally{$('submit').disabled=false}
 }
 function renderOverview(){
@@ -782,14 +813,14 @@ function leaveMark(person,date){
   else if(periods.has('上午')) text='上休';
   else if(periods.has('下午')) text='下休';
  }
- return {text,pending:list.every(r=>r.status==='pending'),title:list.map(r=>`${audienceLeaveLabel(r)} · ${r.period}`).join('、')};
+ return {text,pending:list.every(r=>r.status==='pending'),self:list.some(r=>r.status==='approved'&&selfSelected(r)),title:list.map(r=>`${audienceLeaveLabel(r)} · ${r.period}`).join('、')};
 }
 function ptHour(person,date){const row=ptRows.find(r=>r.date===date&&personByName(r.name)?.name===person.name);return row?String(row.reason||'').trim():''}
 let exportWeekAnchor=null;
 function exportDates(){if(!exportWeekAnchor)exportWeekAnchor=mondayOf(now);return Array.from({length:7},(_,i)=>addDays(exportWeekAnchor,i))}
 function posterCell(person,date){
  const mark=leaveMark(person,date);
- if(mark) return {text:mark.text,kind:mark.pending?'pend':'off'};
+ if(mark) return {text:mark.text,kind:mark.pending?'pend':mark.self?'selfleave':'off'};
  if(person.pt) return {text:ptHour(person,date)||'',kind:'pt'};
  return {text:'',kind:'work'};
 }
@@ -805,7 +836,7 @@ function renderExport(){
  const end=days[6];
  $('exportRange').textContent=`${days[0].getFullYear()}年${days[0].getMonth()+1}月${days[0].getDate()}日（週${wd[days[0].getDay()]}）至${end.getFullYear()}年${end.getMonth()+1}月${end.getDate()}日（週${wd[end.getDay()]}）`;
  $('exportHead').innerHTML=`<tr><th class="who">姓名</th><th>班別</th>${days.map(d=>`<th>${d.getMonth()+1}/${d.getDate()}<br>週${wd[d.getDay()]}</th>`).join('')}</tr>`;
- $('exportBody').innerHTML=people.map(p=>`<tr class="${p.pt?'pt':'full'}"><td class="who">${esc(p.short)}</td><td>${esc(p.pt?'兼職':p.shift)}</td>${days.map(d=>{const cell=posterCell(p,ymd(d));return `<td class="${cell.kind==='off'||cell.kind==='pend'?cell.kind:''}">${esc(cell.text)}</td>`}).join('')}</tr>`).join('');
+ $('exportBody').innerHTML=people.map(p=>`<tr class="${p.pt?'pt':'full'}"><td class="who">${esc(p.short)}</td><td>${esc(p.pt?'兼職':p.shift)}</td>${days.map(d=>{const cell=posterCell(p,ymd(d));return `<td class="${['off','pend','selfleave'].includes(cell.kind)?cell.kind:''}">${esc(cell.text)}</td>`}).join('')}</tr>`).join('');
 }
 function posterLines(ctx,text,maxWidth,maxLines){
  const lines=[]; let line='';
@@ -887,6 +918,7 @@ function drawWeekPoster(kind){
    let fill=bg, ink='#1d2c3a', weight=600;
    if(cell&&cell.kind==='off'){fill='#ffbfc5';ink='#a50923';weight=800}
    else if(cell&&cell.kind==='pend'){fill='#ffe08a';ink='#653e00';weight=800}
+   else if(cell&&cell.kind==='selfleave'){fill='#d9c2ff';ink='#51238a';weight=800}
    ctx.fillStyle=fill; ctx.fillRect(col,top,widths[i],rowH);
    ctx.strokeStyle='#d7e0e8'; ctx.strokeRect(col,top,widths[i],rowH);
    fillFit(ctx,label,col+widths[i]/2,top+rowH/2,widths[i],bodyFont,weight,ink);
@@ -956,7 +988,7 @@ function renderWeek(){
  $('weekHead').innerHTML=`<tr><th class="name">人員</th><th>班別時間</th>${days.map(d=>`<th class="${ymd(d)===today?'today':''}">${sameMonth?d.getDate()+'日':(d.getMonth()+1)+'/'+d.getDate()}</th>`).join('')}</tr>`;
  $('weekBody').innerHTML=people.map(p=>`<tr class="${p.pt?'pt':''}"><td class="name">${esc(p.short)}</td><td class="hours">${esc(p.pt?'依每日排定':p.hours)}</td>${days.map(d=>{
   const date=ymd(d), mark=leaveMark(p,date), todayCls=date===today?' today':'';
-  if(mark) return `<td class="${mark.pending?'pend':'off'}${todayCls}" title="${esc(mark.title)}">${esc(mark.text)}</td>`;
+  if(mark) return `<td class="${mark.pending?'pend':mark.self?'selfleave':'off'}${todayCls}" title="${esc(mark.title)}">${esc(mark.text)}</td>`;
   if(p.pt&&canEditPtHours){const hour=ptHour(p,date);return `<td class="ptset${todayCls}"><input class="pt-time" data-pt="${esc(p.name)}" data-date="${date}" value="${esc(hour)}" placeholder="時間" aria-label="${esc(p.short)} ${date} 上班時間"></td>`}
   if(p.pt){const hour=ptHour(p,date);return `<td class="${hour?'ptset':''}${todayCls}">${hour?esc(hour):''}</td>`}
   return `<td class="${todayCls.trim()}"></td>`;
@@ -970,10 +1002,11 @@ function renderDayBoard(){
  const selected=days[selectedOffset], date=ymd(selected);
  $('dayStrip').innerHTML=days.map((d,i)=>{
   const key=ymd(d);
-  const has=people.some(p=>leaveMark(p,key));
+  const marks=people.map(p=>leaveMark(p,key)).filter(Boolean);
+  const has=marks.length>0, hasSelf=marks.some(m=>m.self);
   const cross=days.some(x=>x.getMonth()!==days[0].getMonth()||x.getFullYear()!==days[0].getFullYear());
   const num=cross?`${d.getMonth()+1}/${d.getDate()}`:String(d.getDate());
-  return `<button type="button" class="daychip${i===selectedOffset?' on':''}${key===today?' today':''}${has?' has':''}" role="tab" aria-selected="${i===selectedOffset}" data-offset="${i}" data-date="${key}"><span class="wk">${wd[d.getDay()]}</span><span class="num">${num}</span><span class="mark"></span></button>`;
+  return `<button type="button" class="daychip${i===selectedOffset?' on':''}${key===today?' today':''}${has?' has':''}${hasSelf?' has-self':''}" role="tab" aria-selected="${i===selectedOffset}" data-offset="${i}" data-date="${key}"><span class="wk">${wd[d.getDay()]}</span><span class="num">${num}</span><span class="mark"></span></button>`;
  }).join('');
  const offN=people.filter(p=>leaveMark(p,date)).length;
  $('dayTitle').textContent=`${selected.getMonth()+1}月${selected.getDate()}日（${wd[selected.getDay()]}）${offN?`・${offN} 人休假`:''}`;
@@ -982,8 +1015,8 @@ function renderDayBoard(){
   const hour=p.pt?ptHour(p,date):'';
   const shift=p.pt?'兼職・依每日排定':p.hours;
   if(mark){
-   const label=mark.pending?'待核准':'已核准';
-   return `<article class="staffcard ${p.pt?'pt ':''}${mark.pending?'pend':'off'}"><div><strong>${esc(p.short)}</strong><small>${esc(shift)}</small></div><div class="state">${label}<br>${esc(mark.text)}</div></article>`;
+   const label=mark.pending?'待核准':mark.self?'自行假｜已核准':'已核准';
+   return `<article class="staffcard ${p.pt?'pt ':''}${mark.pending?'pend':mark.self?'selfleave':'off'}"><div><strong>${esc(p.short)}</strong><small>${esc(shift)}</small></div><div class="state">${label}<br>${esc(mark.text)}</div></article>`;
   }
   if(p.pt&&canEditPtHours){
    return `<article class="staffcard pt"><div><strong>${esc(p.short)}</strong><small>兼職・點卡片填上班時間</small></div><input class="pt-time" data-pt="${esc(p.name)}" data-date="${date}" value="${esc(hour)}" placeholder="16:00–22:00" aria-label="${esc(p.short)} ${date} 上班時間"></article>`;
@@ -1062,10 +1095,10 @@ function renderLegacy(){
  const el=$('legacyTable');if(!el)return;
  const month=$('legacyMonth');if(!month.value){const {year,month:m}=taipeiYearMonth();month.value=`${year}-${pad(m)}`;}
  const [y,m]=month.value.split('-').map(Number);if(!y||!m)return;
- const ch=$('legacyStore').value==='CH';$('legacyBlackLegend').hidden=!ch;const n=new Date(y,m,0).getDate(), days=Array.from({length:n},(_,i)=>i+1), date=d=>ymd(new Date(y,m-1,d));
+ const ch=$('legacyStore').value==='CH';$('legacyBlackLegend').hidden=!ch;$('legacySelfLegend').hidden=ch;const n=new Date(y,m,0).getDate(), days=Array.from({length:n},(_,i)=>i+1), date=d=>ymd(new Date(y,m-1,d));
  $('legacyHint').textContent=ch?'中華店：2026 年 12 月正式班表截圖轉錄，尚未連接即時資料。':'東港店：依現有休假、兼職工時及跨店班表顯示；人數為已知排班估計，非打卡出勤。';
  if(ch&&month.value!=='2026-12'){el.innerHTML='<tbody><tr><td>此月份尚無中華班表資料</td></tr></tbody>';return}
- const rows=ch?legacyCH.map(([name,hours,group,off,marks=[],early=false])=>({name,hours,group,cells:days.map(d=>legacyCHCell(name,d,off,marks,early))})):people.map(p=>({name:p.short,hours:p.hours,group:p.shift==='早班'?'early':p.shift==='中班'?'middle':'late',cells:days.map(d=>{const key=date(d);if(p.short==='小天'){const x=xiaotianRows.find(r=>r.work_date===key);return {text:x?.store_code==='OFF'?'休':x?.store_code==='CH'?'中':x?.store_code==='DG'?(x.hours_text||''):'未排',kind:x?.store_code==='OFF'?'off':x?.store_code==='CH'?'special-mark':''}}const mark=leaveMark(p,key);return mark?{text:mark.text,kind:mark.pending?'pending':'off'}:{text:p.pt?(ptHour(p,key)||'未排'):'',kind:''}})}));
+ const rows=ch?legacyCH.map(([name,hours,group,off,marks=[],early=false])=>({name,hours,group,cells:days.map(d=>legacyCHCell(name,d,off,marks,early))})):people.map(p=>({name:p.short,hours:p.hours,group:p.shift==='早班'?'early':p.shift==='中班'?'middle':'late',cells:days.map(d=>{const key=date(d);if(p.short==='小天'){const x=xiaotianRows.find(r=>r.work_date===key);return {text:x?.store_code==='OFF'?'休':x?.store_code==='CH'?'中':x?.store_code==='DG'?(x.hours_text||''):'未排',kind:x?.store_code==='OFF'?'off':x?.store_code==='CH'?'special-mark':''}}const mark=leaveMark(p,key);return mark?{text:mark.text,kind:mark.pending?'pending':'off',extra:mark.self?' selfleave':''}:{text:p.pt?(ptHour(p,key)||'未排'):'',kind:''}})}));
  let out='<thead><tr><th>'+m+'月份</th>'+days.map(d=>'<th>'+d+'</th>').join('')+'<th>休</th></tr><tr><th>星期</th>'+days.map(d=>{const w=new Date(y,m-1,d).getDay();return '<th class="'+(w===0||w===6?'weekend':'')+'">'+'日一二三四五六'[w]+'</th>'}).join('')+'<th></th></tr></thead><tbody><tr class="note"><td>備註</td><td colspan="'+(n+1)+'"></td></tr>';
  for(const [group,label] of [['early','早班'],['middle','中班'],['late','晚班']]){
  const list=rows.filter(r=>r.group===group);

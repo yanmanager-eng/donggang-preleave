@@ -385,7 +385,7 @@ const staff = [
 {name:'顏志添（小天）',short:'小天',shift:'早班',hours:'10:00–∞',aliases:['小天','顏志添']},
 {name:'林文明',short:'文明',shift:'早班',hours:'10:00–21:00',aliases:['文明']},
 {name:'柒柒',short:'柒柒',shift:'中班',hours:'11:00–20:00',aliases:['許堤尹','琝尹','許瑅尹','瑅尹']},
-{name:'蔡語晴',short:'語晴',shift:'早班',hours:'16:00–翌01:00',aliases:['語晴']},
+{name:'蔡語晴',short:'語晴',shift:'早班',hours:'早班（時間待確認）',aliases:['語晴']},
 {name:'林展宇',short:'展宇',shift:'中班',hours:'12:00–翌01:00',aliases:['展宇']},
 {name:'阿威',short:'阿威',shift:'PT',hours:'依每日排定',pt:true,aliases:['伍志威','志威']}, 
 {name:'蔡依珊',short:'依珊',shift:'晚班',hours:'16:30–翌01:00',aliases:['依珊']},
@@ -503,7 +503,7 @@ function renderXiaotian(){
   const row=byDate.get(date),code=row?.store_code||'unset';
   const label=code==='DG'?'東港店':code==='CH'?'中華店':code==='OFF'?'休假':'未排定';
   const detail=row?.hours_text||row?.note||'';
-  html+=`<button type="button" class="x-day ${code}${date===today?' today':''}" data-xiaotian-date="${date}" aria-label="${date} ${label}">
+  html+=`<button type="button" class="x-day ${code.toLowerCase()}${date===today?' today':''}" data-xiaotian-date="${date}" aria-label="${date} ${label}">
    <span class="x-num">${day}</span><span class="x-mark">${label}</span>${detail?`<span class="hint" style="font-size:10px;text-align:center">${esc(detail)}</span>`:''}
   </button>`;
  }
@@ -1015,7 +1015,7 @@ const legacyCH=[
 ];
 function renderLegacy(){
  const el=$('legacyTable');if(!el)return;
- const month=$('legacyMonth');if(!month.value)month.value=taipeiYearMonth();
+ const month=$('legacyMonth');if(!month.value){const {year,month:m}=taipeiYearMonth();month.value=`${year}-${pad(m)}`;}
  const [y,m]=month.value.split('-').map(Number);if(!y||!m)return;
  const ch=$('legacyStore').value==='CH', n=new Date(y,m,0).getDate(), days=Array.from({length:n},(_,i)=>i+1), date=d=>ymd(new Date(y,m-1,d));
  $('legacyHint').textContent=ch?'中華店：2026 年 12 月正式班表截圖轉錄，尚未連接即時資料。':'東港店：依現有休假、兼職工時及跨店班表顯示；人數為已知排班估計，非打卡出勤。';

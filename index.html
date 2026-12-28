@@ -204,13 +204,13 @@ button:active{transform:scale(.98)}
  .calname{font-size:11px;letter-spacing:0}
  .legend span{font-size:10px}
 }
-#monthCard > .row:first-of-type{
+#monthCard > .overview-filters{
  display:grid;
  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
  gap:10px;
  width:min(100%,22rem);
 }
-#monthCard > .row:first-of-type > .field{
+#monthCard > .overview-filters > .field{
  width:100%;
  min-width:0;
  max-width:100%;
@@ -292,6 +292,15 @@ html{scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom, 0px))}
 .legacy-table tr.early td.selfleave,.legacy-table tr.middle td.selfleave,.legacy-table tr.late td.selfleave{background:#d9c2ff;color:#51238a;box-shadow:inset 0 0 0 2px #9871d3;font-weight:800}
 .daychip.has-self .mark,.daychip.on.has-self .mark{background:#8452c6;width:8px;height:8px}
 .daychip.on.has-self .mark{box-shadow:0 0 0 1px #fff}
+
+/* Store switch for the month overview; separate the official CH roster from DG live requests. */
+.overview-branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:#edf2f1;padding:4px;border-radius:12px;margin:0 0 14px;width:min(100%,22rem)}
+.overview-branches button{border:1px solid transparent;padding:10px 6px;border-radius:9px;background:transparent;color:#465c55;font-weight:750}
+.overview-branches button[aria-pressed="true"]{background:#183b32;color:#fff;border-color:#183b32;box-shadow:0 1px 3px #0002}
+#overviewDgLegend[hidden],#overviewChLegend[hidden]{display:none!important}
+.calname.rosterblack,.pill.rosterblack,.legend .lrosterblack{background:#171717;color:#ff7885;border:1px solid #333;font-weight:800}
+.calname.rostersick,.pill.rostersick,.legend .lrostersick{background:#ffbfc5;color:#a50923;border:1px solid #dc6274;font-weight:800}
+.ch-roster-source{background:#eef3f0;color:#36564a;border:1px solid #d2e2d9;border-radius:9px;padding:9px 11px;margin:0 0 10px;font-size:12px;line-height:1.5}
 </style>
 <meta name="zdos-supabase-url" content="https://ulbaleegutbiyxctqrth.supabase.co">
 <meta name="zdos-supabase-anon-key" content="sb_publishable_S4mqjBsV_5NILsEVB8g1lg_OQAciXcO">
@@ -340,12 +349,14 @@ html{scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom, 0px))}
 </div>
 </section>
 <div class="card" id="monthCard">
-<h2>全體員工預排假總覽</h2>
-<div class="row"><div class="field"><label for="overviewMonth">查看月份</label><input id="overviewMonth" type="month"></div><div class="field"><label for="filterShift">班別篩選</label><select id="filterShift"><option value="全部">全部班別</option><option value="早班">早班</option><option value="中班">中班</option><option value="晚班">晚班</option><option value="待確認">待確認</option></select></div></div>
-<div class="legend"><span class="lmanager" id="legendManager" hidden>藍色：幹部排假</span><span class="lapproved">綠色：其他已核准</span><span class="lselfleave">紫色：自行假（已核准）</span><span class="lpending">黃色：未核准／待審核</span></div>
+<h2 id="overviewTitle">東港店員工預排假總覽</h2>
+<div class="overview-branches" role="group" aria-label="門市"><button type="button" data-overview-store="DG" aria-pressed="true">東港店</button><button type="button" data-overview-store="CH" aria-pressed="false">中華店</button></div>
+<div class="row overview-filters"><div class="field"><label for="overviewMonth">查看月份</label><input id="overviewMonth" type="month"></div><div class="field"><label for="filterShift">班別篩選</label><select id="filterShift"><option value="全部">全部班別</option><option value="早班">早班</option><option value="中班">中班</option><option value="晚班">晚班</option><option value="待確認">待確認</option></select></div></div>
+<div class="legend" id="overviewDgLegend"><span class="lmanager" id="legendManager" hidden>藍色：幹部排假</span><span class="lapproved">綠色：其他已核准</span><span class="lselfleave">紫色：自行假（已核准）</span><span class="lpending">黃色：未核准／待審核</span></div>
+<div class="legend" id="overviewChLegend" hidden><span class="lapproved">綠色：正式休假</span><span class="lrosterblack">黑底：原表標記</span><span class="lrostersick">粉紅：病假</span></div>
 <div id="calendar" class="monthcal" aria-live="polite"></div>
 <div id="calpop" class="calpop" hidden role="dialog" aria-label="預排假明細"></div>
-<h3 style="font-size:15px;margin:18px 0 8px">本月預排假明細</h3><div id="overview"></div>
+<h3 id="overviewDetailTitle" style="font-size:15px;margin:18px 0 8px">本月預排假明細</h3><div id="overview"></div>
 </div>
 <div class="card" id="leaveCard">
 <h2>直接填寫預排假</h2>
@@ -467,6 +478,7 @@ function visiblePeople(list){
 }
 const $=id=>document.getElementById(id);
 const now=new Date(), pad=n=>String(n).padStart(2,'0'), monthNow=`${now.getFullYear()}-${pad(now.getMonth()+1)}`;
+let overviewStore='DG';const overviewStoreMonths={DG:monthNow,CH:'2026-12'};
 function taipeiYearMonth(date=new Date()){
  const parts=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit'}).formatToParts(date);
  return {year:Number(parts.find(part=>part.type==='year').value),month:Number(parts.find(part=>part.type==='month').value)};
@@ -692,6 +704,7 @@ function showPop(chip,mode){
 }
 function renderCalendar(){
  hidePop();
+ if(overviewStore==='CH'){renderCHCalendar();return}
  const mon=$('overviewMonth').value||monthNow; const [yy,mm]=mon.split('-').map(Number);
  const first=new Date(yy,mm-1,1), days=new Date(yy,mm,0).getDate(), offset=first.getDay();
  const filter=$('filterShift').value;
@@ -735,6 +748,7 @@ async function submit(){
  }catch(e){msg('雲端送出失敗：'+(e.message||'請重新整理後再試'),true)}finally{$('submit').disabled=false}
 }
 function renderOverview(){
+ if(overviewStore==='CH'){renderCHOverview();return}
  const mon=$('overviewMonth').value, filter=$('filterShift').value;
  const byDate={};
  records.filter(r=>r.date.startsWith(mon)&&effective(r)&&(filter==='全部'||shiftOf(r.name)===filter)).forEach(r=>(byDate[r.date]??=[]).push(r));
@@ -1091,6 +1105,64 @@ function legacyCHCell(name,d,off,marks,early){
  const extra=off.includes(d)&&(legacyCHBlack[name]||[]).includes(d)?' black-off':name==='阿洋'&&d===31?' alternate-shift':'';
  return {text,kind,extra};
 }
+/* The CH month view uses the exact same official roster source as the old table. */
+const CH_ROSTER_MONTH='2026-12';
+const CH_SHIFT_NAMES={early:'早班',middle:'中班',late:'晚班'};
+function chLeaveEntries(month,filter='全部'){
+ if(month!==CH_ROSTER_MONTH)return [];
+ const out=[];
+ for(const [name,hours,group,off,marks=[],early=false] of legacyCH){
+  const shift=CH_SHIFT_NAMES[group]||'待確認';
+  if(filter!=='全部'&&filter!==shift)continue;
+  for(let day=1;day<=31;day++){
+   const cell=legacyCHCell(name,day,off,marks,early),mark=cell.text;
+   if(!['休','上','下','病'].includes(mark))continue;
+   const period=mark==='上'?'上午':mark==='下'?'下午':'全天';
+   const black=(cell.extra||'').includes('black-off');
+   out.push({name,shift,date:month+'-'+pad(day),period,code:mark,kind:black?'rosterblack':mark==='病'?'rostersick':'approved',label:black?'正式休假・原表黑底':mark==='病'?'病假・原表標記':'正式休假'});
+  }
+ }
+ return out.sort((a,b)=>a.date.localeCompare(b.date));
+}
+function chLeaveByDate(month,filter){const byDate={};chLeaveEntries(month,filter).forEach(r=>(byDate[r.date]??=[]).push(r));return byDate}
+function renderCHCalendar(){
+ const month=$('overviewMonth').value||CH_ROSTER_MONTH;
+ const source='<div class="ch-roster-source">中華店｜115 年 12 月正式班表（原表轉錄，非即時預排假）</div>';
+ if(month!==CH_ROSTER_MONTH){
+  $('calendar').innerHTML='<p class="hint">中華店此月份尚未提供正式班表。請選擇 2026 年 12 月查看。</p>';return;
+ }
+ const [yy,mm]=month.split('-').map(Number),n=new Date(yy,mm,0).getDate(),offset=new Date(yy,mm-1,1).getDay();
+ const byDate=chLeaveByDate(month,$('filterShift').value);
+ const today=ymd(now);
+ let html=['日','一','二','三','四','五','六'].map(d=>'<div class="dow">'+d+'</div>').join('');
+ for(let i=0;i<offset;i++)html+='<div class="calday blank" aria-hidden="true"></div>';
+ for(let day=1;day<=n;day++){
+  const date=month+'-'+pad(day);
+  const chips=(byDate[date]||[]).map(r=>`<div class="calname ${r.kind}" role="button" tabindex="0" data-name="${esc(r.name)}" data-date="${esc(r.date)}" data-period="${esc(r.period)}" data-shift="${esc(r.shift)}" data-label="${esc(r.label)}">${esc(r.name)}${r.code==='休'?'':`<span class="per">${esc(r.code)}</span>`}</div>`).join('');
+  html+=`<div class="calday ${date===today?'today':''}"><div class="calnum">${day}</div>${chips?`<div class="calnames">${chips}</div>`:''}</div>`;
+ }
+ let blank=0;while((offset+n+blank)%7!==0){html+='<div class="calday blank" aria-hidden="true"></div>';blank++}
+ $('calendar').innerHTML=source+'<div class="grid">'+html+'</div><p class="hint">點選姓名查看班別與休假時段。原表未區分自行假，因此不額外推定紫色；跨店出勤與禁休不計入休假。</p>';
+}
+function renderCHOverview(){
+ const month=$('overviewMonth').value||CH_ROSTER_MONTH;
+ if(month!==CH_ROSTER_MONTH){$('overview').innerHTML='<p class="hint">尚無此月份中華店正式班表資料。</p>';return}
+ const byDate=chLeaveByDate(month,$('filterShift').value),dates=Object.keys(byDate).sort();
+ if(!dates.length){$('overview').innerHTML='<p class="hint">此班別本月無休假標記。</p>';return}
+ $('overview').innerHTML=dates.map(date=>`<div class="entry"><div style="flex:1"><strong>${dateFmt(date)} · ${byDate[date].length} 人</strong><div class="pills" style="margin-top:7px">${byDate[date].map(r=>`<span class="pill ${r.kind}">${esc(r.name)}｜${esc(r.shift)}｜${esc(r.period)}｜${esc(r.label)}</span>`).join('')}</div></div></div>`).join('');
+}
+function setOverviewStore(store){
+ if(!['DG','CH'].includes(store)||store===overviewStore)return;
+ overviewStoreMonths[overviewStore]=$('overviewMonth').value||overviewStoreMonths[overviewStore];
+ overviewStore=store;
+ $('overviewMonth').value=overviewStoreMonths[store];
+ $('filterShift').value='全部';
+ $('overviewTitle').textContent=store==='CH'?'中華店員工休假總覽':'東港店員工預排假總覽';
+ $('overviewDetailTitle').textContent=store==='CH'?'本月休假明細':'本月預排假明細';
+ $('overviewDgLegend').hidden=store==='CH';$('overviewChLegend').hidden=store!=='CH';
+ document.querySelectorAll('[data-overview-store]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.overviewStore===store)));
+ rerenderLeaveMonth();
+}
 function renderLegacy(){
  const el=$('legacyTable');if(!el)return;
  const month=$('legacyMonth');if(!month.value){const {year,month:m}=taipeiYearMonth();month.value=`${year}-${pad(m)}`;}
@@ -1247,6 +1319,7 @@ activateView('monthCard');
 $('mgrAdd').addEventListener('click',managerAddLeave);
 $('submit').addEventListener('click',submit);
 $('clear').addEventListener('click',()=>{$('employee').value='';$('date1').value='';$('date2').value='';$('reason').value='';msg('已清空欄位。')});
+document.querySelectorAll('[data-overview-store]').forEach(btn=>btn.addEventListener('click',()=>setOverviewStore(btn.dataset.overviewStore)));
 $('overviewMonth').addEventListener('input',rerenderLeaveMonth);$('overviewMonth').addEventListener('change',rerenderLeaveMonth);$('filterShift').addEventListener('change',rerenderLeaveMonth);
 const fineHover=window.matchMedia('(hover:hover) and (pointer:fine)').matches;
 $('calendar').addEventListener('click',e=>{const chip=e.target.closest('.calname');if(!chip)return;e.stopPropagation();showPop(chip,fineHover?'pin':'toggle')});

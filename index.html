@@ -246,6 +246,43 @@ html{scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom, 0px))}
 .dock{position:fixed;left:50%;right:auto;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom, 0px));margin:0;box-sizing:border-box}
 
 .legacy-scroll{overflow:auto;max-height:65vh}.legacy-table{border-collapse:separate;border-spacing:0;width:max-content;font-size:13px;color:#111}.legacy-table th,.legacy-table td{border-right:1px solid #222;border-bottom:1px solid #222;min-width:38px;height:32px;text-align:center;padding:3px}.legacy-table th:first-child,.legacy-table td:first-child{position:sticky;left:0;z-index:2;min-width:150px}.legacy-table thead th{position:sticky;top:0;background:#fff;z-index:3}.legacy-table thead tr:nth-child(2) th{top:32px}.legacy-table thead th:first-child{z-index:4;background:#999;color:white}.legacy-table .weekend{background:#ff3030}.legacy-table .early td{background:#a4c2e9}.legacy-table .middle td{background:#ff9900}.legacy-table .late td{background:#76a5af}.legacy-table td.off{background:white;color:#e00000;font-weight:bold}.legacy-table td.pending{background:#fff1c4;color:#9a6416}.legacy-table td:last-child{background:#ddd;color:#c00}.legacy-table .total td{background:#ffff00}.legacy-table .note td{background:#111;color:white}.dock button{white-space:normal;line-height:1.15;overflow-wrap:anywhere}
+
+/* High-contrast attendance/leave markers; preserve original roster color meanings. */
+:root{color-scheme:light}
+.calname.approved,.pill.approved,.legend .lapproved{background:#a8e2b9;color:#104d2a;border:1px solid #54ad72}
+.calname.pending,.pill.pending,.legend .lpending{background:#ffe08a;color:#653e00;border:1px solid #d8a525}
+.calname.manager,.pill.manager,.legend .lmanager{background:#afdbff;color:#123e79;border:1px solid #6ca6e0}
+.sheet-table td.off,.sheet-table tr.pt td.off,#exportCard .export-table td.off{background:#ffbfc5;color:#a50923;font-weight:800}
+.sheet-table td.pend,.sheet-table tr.pt td.pend,#exportCard .export-table td.pend{background:#ffe08a;color:#653e00;font-weight:800}
+.staffcard.off,.staffcard.pt.off{background:#ffbfc5;border-color:#dc6274}
+.staffcard.off .state{color:#a50923}
+.staffcard.pend,.staffcard.pt.pend{background:#ffe08a;border-color:#d8a525}
+.staffcard.pend .state{color:#653e00}
+.xiaotian-calendar .x-day.dg{background:#d0efd9;border-color:#69b889}
+.xiaotian-calendar .x-day.dg .x-mark,.x-leg-dg{background:#a8e2b9;color:#104d2a}
+.xiaotian-calendar .x-day.ch{background:#d8eaff;border-color:#78aee5}
+.xiaotian-calendar .x-day.ch .x-mark,.x-leg-ch{background:#afdbff;color:#123e79}
+.xiaotian-calendar .x-day.off{background:#ffbfc5;border:1.5px solid #dc6274}
+.xiaotian-calendar .x-day.off .x-mark,.x-leg-off{background:#d92347;color:#fff}
+.legacy-table tr.early td:first-child{background:#1754b9;color:#fff}
+.legacy-table tr.middle td:first-child{background:#ff9900;color:#111}
+.legacy-table tr.late td:first-child{background:#76a5af;color:#111}
+.legacy-table tr.early td.off,.legacy-table tr.middle td.off,.legacy-table tr.late td.off{background:#fff;color:#b4001b;font-weight:800;box-shadow:inset 0 0 0 2px #e05b6b}
+.legacy-table tr td.pending{background:#ffe08a;color:#653e00;font-weight:800}
+.legacy-table tr td.special-mark{background:#fff;color:#b4001b;font-weight:800;box-shadow:inset 0 0 0 2px #e05b6b}
+.legacy-table tr.early td.black-off,.legacy-table tr.middle td.black-off,.legacy-table tr.late td.black-off{background:#171717;color:#ff6b78;font-weight:800;box-shadow:none}
+.legacy-table tr td.alternate-shift{background:#ff9900;color:#111}
+.legacy-table tr.total td{background:#ffff00;color:#111}
+.legacy-table tr.total td:last-child{background:#ddd;color:#c00}
+.legacy-table tr.early td:last-child,.legacy-table tr.middle td:last-child,.legacy-table tr.late td:last-child{background:#ddd;color:#b4001b}
+.legacy-table thead th.weekend{background:#ff3030;color:#111}
+.legacy-color-key{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 9px}
+.legacy-color-key span{font-size:12px;font-weight:750;padding:4px 8px;border-radius:5px}
+.legacy-color-key .key-off{background:#fff;color:#b4001b;border:2px solid #e05b6b}
+.legacy-color-key .key-pending{background:#ffe08a;color:#653e00;border:1px solid #d8a525}
+.legacy-color-key .key-original{background:#171717;color:#ff6b78}
+@media print{.sheet-table,.legacy-table,.xiaotian-calendar,.calname,.pill,.staffcard,#exportCard .export-table{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
 </style>
 <meta name="zdos-supabase-url" content="https://ulbaleegutbiyxctqrth.supabase.co">
 <meta name="zdos-supabase-anon-key" content="sb_publishable_S4mqjBsV_5NILsEVB8g1lg_OQAciXcO">
@@ -370,7 +407,7 @@ html{scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom, 0px))}
 <button type="button" id="exportSaveClose">關閉圖片</button>
 </div>
 </section>
-<section id="legacyCard" class="card view-hidden"><h2>中東舊班表</h2><div class="row"><div class="field"><label for="legacyStore">門市</label><select id="legacyStore"><option value="DG">東港店</option><option value="CH">中華店</option></select></div><div class="field"><label for="legacyMonth">月份</label><input type="month" id="legacyMonth"></div></div><p id="legacyHint" class="hint"></p><div class="legacy-scroll"><table class="legacy-table" id="legacyTable"></table></div></section><nav class="dock" aria-label="主要導覽">
+<section id="legacyCard" class="card view-hidden"><h2>中東舊班表</h2><div class="row"><div class="field"><label for="legacyStore">門市</label><select id="legacyStore"><option value="DG">東港店</option><option value="CH">中華店</option></select></div><div class="field"><label for="legacyMonth">月份</label><input type="month" id="legacyMonth"></div></div><p id="legacyHint" class="hint"></p><div id="legacyLegend" class="legacy-color-key"><span class="key-off">休假／特殊標記</span><span class="key-pending">待核准</span><span id="legacyBlackLegend" class="key-original" hidden>原表黑底標記</span></div><div class="legacy-scroll"><table class="legacy-table" id="legacyTable"></table></div></section><nav class="dock" aria-label="主要導覽">
 <button type="button" data-go="monthCard" class="on"><span class="nav-icon">▦</span><span>月曆總覽</span></button>
 <button type="button" data-go="weekSheet"><span class="nav-icon">▤</span><span>週假表</span></button>
 <button type="button" data-go="xiaotianCard"><span class="nav-icon">★</span><span>小天班表</span></button>
@@ -848,8 +885,8 @@ function drawWeekPoster(kind){
   values.forEach((label,i)=>{
    const cell=i>=2?cells[i-2]:null;
    let fill=bg, ink='#1d2c3a', weight=600;
-   if(cell&&cell.kind==='off'){fill='#fdecee';ink='#d64545';weight=800}
-   else if(cell&&cell.kind==='pend'){fill='#fff4d8';ink='#9a6416';weight=800}
+   if(cell&&cell.kind==='off'){fill='#ffbfc5';ink='#a50923';weight=800}
+   else if(cell&&cell.kind==='pend'){fill='#ffe08a';ink='#653e00';weight=800}
    ctx.fillStyle=fill; ctx.fillRect(col,top,widths[i],rowH);
    ctx.strokeStyle='#d7e0e8'; ctx.strokeRect(col,top,widths[i],rowH);
    fillFit(ctx,label,col+widths[i]/2,top+rowH/2,widths[i],bodyFont,weight,ink);
@@ -1013,18 +1050,26 @@ const legacyCH=[
 ['小瑄','20-05','late',[4,5,9,10,16,17,24,29],[[7,'病'],[31,'禁']]],
 ['阿義','22-03','late',[1,5,6,7,13,14,20,21,28,29,30,31]]
 ];
+/* Exact black-background markings from the supplied December CH roster. */
+const legacyCHBlack={阿洋:[26],小豬:[13],大亨:[5,6],麵麵:[25,26,27],阿哲:[8,22],小高:[26,27,28],小瑄:[17,29]};
+function legacyCHCell(name,d,off,marks,early){
+ const text=off.includes(d)?'休':(marks.find(x=>x[0]===d)?.[1]||(early?'早':''));
+ const kind=off.includes(d)?'off':(['東','上','下','病','禁'].includes(text)?'special-mark':'');
+ const extra=off.includes(d)&&(legacyCHBlack[name]||[]).includes(d)?' black-off':name==='阿洋'&&d===31?' alternate-shift':'';
+ return {text,kind,extra};
+}
 function renderLegacy(){
  const el=$('legacyTable');if(!el)return;
  const month=$('legacyMonth');if(!month.value){const {year,month:m}=taipeiYearMonth();month.value=`${year}-${pad(m)}`;}
  const [y,m]=month.value.split('-').map(Number);if(!y||!m)return;
- const ch=$('legacyStore').value==='CH', n=new Date(y,m,0).getDate(), days=Array.from({length:n},(_,i)=>i+1), date=d=>ymd(new Date(y,m-1,d));
+ const ch=$('legacyStore').value==='CH';$('legacyBlackLegend').hidden=!ch;const n=new Date(y,m,0).getDate(), days=Array.from({length:n},(_,i)=>i+1), date=d=>ymd(new Date(y,m-1,d));
  $('legacyHint').textContent=ch?'中華店：2026 年 12 月正式班表截圖轉錄，尚未連接即時資料。':'東港店：依現有休假、兼職工時及跨店班表顯示；人數為已知排班估計，非打卡出勤。';
  if(ch&&month.value!=='2026-12'){el.innerHTML='<tbody><tr><td>此月份尚無中華班表資料</td></tr></tbody>';return}
- const rows=ch?legacyCH.map(([name,hours,group,off,marks=[],early=false])=>({name,hours,group,cells:days.map(d=>({text:off.includes(d)?'休':(marks.find(x=>x[0]===d)?.[1]|| (early?'早':'')),kind:off.includes(d)?'off':''}))})):people.map(p=>({name:p.short,hours:p.hours,group:p.shift==='早班'?'early':p.shift==='中班'?'middle':'late',cells:days.map(d=>{const key=date(d);if(p.short==='小天'){const x=xiaotianRows.find(r=>r.work_date===key);return {text:x?.store_code==='OFF'?'休':x?.store_code==='CH'?'中':x?.store_code==='DG'?(x.hours_text||''):'未排',kind:x?.store_code==='OFF'?'off':''}}const mark=leaveMark(p,key);return mark?{text:mark.text,kind:mark.pending?'pending':'off'}:{text:p.pt?(ptHour(p,key)||'未排'):'',kind:''}})}));
+ const rows=ch?legacyCH.map(([name,hours,group,off,marks=[],early=false])=>({name,hours,group,cells:days.map(d=>legacyCHCell(name,d,off,marks,early))})):people.map(p=>({name:p.short,hours:p.hours,group:p.shift==='早班'?'early':p.shift==='中班'?'middle':'late',cells:days.map(d=>{const key=date(d);if(p.short==='小天'){const x=xiaotianRows.find(r=>r.work_date===key);return {text:x?.store_code==='OFF'?'休':x?.store_code==='CH'?'中':x?.store_code==='DG'?(x.hours_text||''):'未排',kind:x?.store_code==='OFF'?'off':x?.store_code==='CH'?'special-mark':''}}const mark=leaveMark(p,key);return mark?{text:mark.text,kind:mark.pending?'pending':'off'}:{text:p.pt?(ptHour(p,key)||'未排'):'',kind:''}})}));
  let out='<thead><tr><th>'+m+'月份</th>'+days.map(d=>'<th>'+d+'</th>').join('')+'<th>休</th></tr><tr><th>星期</th>'+days.map(d=>{const w=new Date(y,m-1,d).getDay();return '<th class="'+(w===0||w===6?'weekend':'')+'">'+'日一二三四五六'[w]+'</th>'}).join('')+'<th></th></tr></thead><tbody><tr class="note"><td>備註</td><td colspan="'+(n+1)+'"></td></tr>';
  for(const [group,label] of [['early','早班'],['middle','中班'],['late','晚班']]){
  const list=rows.filter(r=>r.group===group);
- for(const r of list)out+='<tr class="'+group+'"><td>'+esc(r.name+(r.hours?'（'+r.hours+'）':''))+'</td>'+r.cells.map(c=>'<td class="'+c.kind+'">'+esc(c.text)+'</td>').join('')+'<td>'+r.cells.filter(c=>c.text==='休'&&c.kind==='off').length+'</td></tr>';
+ for(const r of list)out+='<tr class="'+group+'"><td>'+esc(r.name+(r.hours?'（'+r.hours+'）':''))+'</td>'+r.cells.map(c=>'<td class="'+c.kind+(c.extra||'')+'">'+esc(c.text)+'</td>').join('')+'<td>'+r.cells.filter(c=>c.text==='休'&&c.kind==='off').length+'</td></tr>';
  out+='<tr class="total"><td>'+label+'已知排班人數</td>'+days.map((d,i)=>'<td>'+(ch?'—':list.filter(r=>!['休','上休','下休','未排','中'].includes(r.cells[i].text)).length)+'</td>').join('')+'<td></td></tr>';
  }el.innerHTML=out+'</tbody>';
 }
